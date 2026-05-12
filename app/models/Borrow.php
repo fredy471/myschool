@@ -149,13 +149,13 @@ class Borrow extends Model
     // get emprunt of a user by userId : --> user dashboard
     public function myEmprunt(int $userId): array
     {
-        $stmt = $this->db->prepare("SELECT bo.borrow_id, bo.borrowed_at, bo.returned_at, b.due_date, b.title, b.author,
+        $stmt = $this->db->prepare("SELECT bo.borrow_id, bo.borrowed_at, bo.returned_at, bo.due_date, b.title, b.author,
          CASE
-                WHEN bo.returned_at IS NULL AND due_date > NOW() THEN 'EN cours'
-                WHEN due_date < NOW() THEN 'En retard'
-                ELSE 'Terminé'
-            END AS status,
-         FROM borrows bo JOIN books b ON bo.book_id = b.book_id JOIN users u ON u.user_id = bo.user_id  WHERE user_id = ? ORDER BY borrowed_at DESC");
+                WHEN bo.returned_at IS NULL AND bo.due_date > NOW() THEN 'en cours'
+                WHEN bo.returned_at IS NULL AND bo.due_date < NOW() THEN 'en retard'
+                ELSE 'retourné'
+            END AS status
+         FROM borrows bo JOIN books b ON bo.book_id = b.book_id WHERE bo.user_id = ? ORDER BY bo.borrowed_at DESC");
         $stmt->execute([$userId]);
         return  $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -164,11 +164,11 @@ class Borrow extends Model
     {
         $stmt = $this->db->prepare("SELECT bo.borrow_id, bo.borrowed_at, bo.returned_at, bo.due_date, b.title, u.name,
          CASE
-                WHEN bo.returned_at IS NULL AND due_date > NOW() THEN 'EN cours'
-                WHEN due_date < NOW() THEN 'En retard'
-                ELSE 'Terminé'
-            END AS status,
-         FROM borrows bo JOIN books b ON bo.book_id = b.book_id JOIN users u ON u.user_id = bo.user_id  WHERE user_id = ? AND bo.returned_at is null ORDER BY borrowed_at DESC");
+                WHEN bo.returned_at IS NULL AND bo.due_date > NOW() THEN 'en cours'
+                WHEN bo.due_date < NOW() THEN 'en retard'
+                ELSE 'retourné'
+            END AS status
+         FROM borrows bo JOIN books b ON bo.book_id = b.book_id JOIN users u ON u.user_id = bo.user_id WHERE bo.user_id = ? AND bo.returned_at IS NULL ORDER BY bo.borrowed_at DESC");
         $stmt->execute([$userId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -189,8 +189,9 @@ class Borrow extends Model
 
     public function stepForBorrowing(int $bookId): bool
     {
-        $stmt = $this->db->prepare("SELECT * FROM books WHERE  book_id = ? AND status = 'disponible'");
-        $stmt->execute([$bookId]);
+        $userId = \Core\Session::get('user_id');
+        $stmt = $this->db->prepare("SELECT * FROM borrows WHERE user_id = ? AND book_id = ? AND returned_at IS NULL");
+        $stmt->execute([$userId, $bookId]);
         return (bool) $stmt->fetch(PDO::FETCH_ASSOC);
     }
 }

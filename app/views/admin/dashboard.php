@@ -1,5 +1,16 @@
 <div class="d-flex align-items-center justify-content-between mb-4">
     <h2 class="fw-bold mb-0">Dashboard Admin</h2>
+    <div class="d-flex gap-2">
+        <a href="<?= BASE_URL ?>admin/users" class="btn btn-outline-secondary btn-sm">
+            <i class="fa-solid fa-users me-1"></i>Utilisateurs
+        </a>
+        <a href="<?= BASE_URL ?>admin/borrows" class="btn btn-outline-secondary btn-sm">
+            <i class="fa-solid fa-clock-rotate-left me-1"></i>Emprunts
+        </a>
+        <a href="<?= BASE_URL ?>book/create" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-plus me-1"></i>Ajouter un livre
+        </a>
+    </div>
 </div>
 
 <!-- Stats -->
@@ -48,42 +59,6 @@
     </div>
 </div>
 
-<!-- Emprunts en retard -->
-<?php if (!empty($lateBorrows)): ?>
-<div class="card mb-4">
-    <div class="card-header p-3">
-        <h6 class="fw-bold mb-0 text-danger">
-            <i class="fa-solid fa-triangle-exclamation me-2"></i>
-            Emprunts en retard (<?= count($lateBorrows) ?>)
-        </h6>
-    </div>
-    <div class="table-responsive">
-        <table class="table table-hover mb-0">
-            <thead style="background:#FFF7F7">
-                <tr>
-                    <th style="font-size:.8rem;color:#64748B">LIVRE</th>
-                    <th style="font-size:.8rem;color:#64748B">UTILISATEUR</th>
-                    <th style="font-size:.8rem;color:#64748B">DÛ LE</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($lateBorrows as $borrow): ?>
-                <tr>
-                    <td style="font-size:.875rem"><?= htmlspecialchars($borrow->title) ?></td>
-                    <td style="font-size:.875rem"><?= htmlspecialchars($borrow->user_name) ?></td>
-                    <td>
-                        <span class="badge bg-danger" style="font-size:.75rem">
-                            <?= date('d/m/Y', strtotime($borrow->due_date)) ?>
-                        </span>
-                    </td>
-                </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
-    </div>
-</div>
-<?php endif; ?>
-
 <!-- Emprunts récents -->
 <div class="card">
     <div class="card-header p-3 d-flex justify-content-between align-items-center">
@@ -94,40 +69,41 @@
             Voir tout
         </a>
     </div>
-    <div class="table-responsive">
-        <table class="table table-hover mb-0">
-            <thead style="background:#F8FAFC">
-                <tr>
-                    <th style="font-size:.8rem;color:#64748B">LIVRE</th>
-                    <th style="font-size:.8rem;color:#64748B">UTILISATEUR</th>
-                    <th style="font-size:.8rem;color:#64748B">DATE</th>
-                    <th style="font-size:.8rem;color:#64748B">STATUT</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($recentBorrows as $borrow): ?>
-                <?php
-                $badges = [
-                    'en cours'  => 'bg-warning text-dark',
-                    'retourné'  => 'bg-success',
-                    'en retard' => 'bg-danger',
-                ];
-                $class = $badges[$borrow->status] ?? 'bg-secondary';
-                ?>
-                <tr>
-                    <td style="font-size:.875rem"><?= htmlspecialchars($borrow->title) ?></td>
-                    <td style="font-size:.875rem"><?= htmlspecialchars($borrow->user_name) ?></td>
-                    <td style="font-size:.875rem">
-                        <?= date('d/m/Y', strtotime($borrow->borrowed_at)) ?>
-                    </td>
-                    <td>
-                        <span class="badge <?= $class ?>" style="font-size:.75rem">
-                            <?= ucfirst($borrow->status) ?>
-                        </span>
-                    </td>
-                </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
-    </div>
+
+    <?php if (empty($recentBorrows)): ?>
+        <div class="text-center py-4">
+            <p class="text-muted mb-0">Aucun emprunt pour le moment.</p>
+        </div>
+    <?php else: ?>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead style="background:#F8FAFC">
+                    <tr>
+                        <th style="font-size:.8rem;color:#64748B">LIVRE</th>
+                        <th style="font-size:.8rem;color:#64748B">UTILISATEUR</th>
+                        <th style="font-size:.8rem;color:#64748B">DATE</th>
+                        <th style="font-size:.8rem;color:#64748B">RETOUR</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($recentBorrows as $borrow): ?>
+                    <tr>
+                        <td style="font-size:.875rem"><?= htmlspecialchars($borrow['title']) ?></td>
+                        <td style="font-size:.875rem"><?= htmlspecialchars($borrow['name']) ?></td>
+                        <td style="font-size:.875rem">
+                            <?= date('d/m/Y', strtotime($borrow['borrowed_at'])) ?>
+                        </td>
+                        <td style="font-size:.875rem">
+                            <?php if ($borrow['returned_at']): ?>
+                                <span class="badge bg-success" style="font-size:.75rem">Retourné</span>
+                            <?php else: ?>
+                                <span class="badge bg-warning text-dark" style="font-size:.75rem">En cours</span>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
 </div>

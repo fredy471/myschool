@@ -76,4 +76,11 @@ class User extends Model
         return $stmt->execute($values);
     }
 
+    // Override delete() to use user_id instead of id
+    public function delete(int $userId): bool
+    {
+        $stmt = $this->db->prepare("DELETE FROM {$this->table} WHERE user_id = ?");
+        return $stmt->execute([$userId]);
+    }
+
 }
