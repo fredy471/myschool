@@ -1,0 +1,124 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary: #4F46E5;
+    --primary-dark: #3730A3;
+    --bg: #F8FAFC;
+    --border: #E2E8F0;
+    --text: #0F172A;
+    --text-2: #64748B;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', sans-serif;
+    scroll-behavior: smooth;
+}
+
+
+
+/* Alerts */
+.alert {
+    border-radius: 12px;
+    border: none;
+    font-size: 14px;
+    display: flex;
+    color: white;
+    letter-spacing: -0.6px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    animation: slideDown 0.3s ease-out;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.img-content img {
+    height: 100vh !important;
+    width: -webkit-fill-available;
+}
+
+.alert h4 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+/* Alert Danger (Erreur) */
+.alert.bg-danger {
+    /* background: linear-gradient(135deg, #DC2626 0%, #991B1B 100%); */
+    background-color: #EF4444;
+    border-left: 4px solid #7F1D1D;
+}
+
+
+/* Alert Success (Succès) */
+.alert.bg-success {
+    /* background: linear-gradient(135deg, #16A34A 0%, #15803D 100%); */
+    background-color: #10B981;
+    border-left: 4px solid #166534;
+}
+
+.alert.bg-success::before {
+    content: "✓";
+    font-weight: bold;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+/* Alert Warning */
+.alert.bg-warning {
+    background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%);
+    border-left: 4px solid #92400E;
+    color: white;
+}
+
+
+/* Animation */
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+.content-wrapper {
+    height: 100vh;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    display: flex;
+}
+
+.content-wrapper h2 {
+    font-size: 50px;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    line-height: 60px;
+    letter-spacing: -2px;
+}
+
+
+
+@media (max-width: 760px) {
+    .content-wrapper {
+        margin-top:100px;
+        margin-bottom:40px;
+    }
+
+
+
+}
